@@ -8,6 +8,15 @@
 <meta property="og:title" content="Spectrum">
 <meta property="og:description" content="Where does it land? A daily game: slide 7 things onto their scales and see if you think like the crowd.">
 <meta name="theme-color" content="#8fd3ff">
+<meta property="og:url" content="https://rileyclaytonross-png.github.io/spectrum/">
+<meta property="og:image" content="https://rileyclaytonross-png.github.io/spectrum/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rileyclaytonross-png.github.io/spectrum/og.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spectrum">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffd23f'/%3E%3Cstop offset='1' stop-color='%23ff5a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='11' width='28' height='10' rx='5' fill='url(%23g)' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='19' cy='16' r='6' fill='%23fff' stroke='%23111' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,7 +86,9 @@ main{max-width:680px;margin:0 auto;padding:18px 16px 40px}
         <div class="ends"><b>Breakfast</b><b>Dinner</b></div>
         <div class="track"><i style="left:68%"></i></div>
       </div>
+      <p class="chal" id="chal" hidden></p>
       <div class="introrow"><button class="btn big" id="play">Play today's 7</button><p id="introNote">Takes about 2 minutes</p></div>
+      <button class="btn ghost pastbtn" id="past" hidden>Play past days</button>
     </div>
   </section>
   <p class="net" id="net">Connecting to today's crowd…</p>
@@ -195,6 +206,29 @@ i.c{background:var(--ink)}
 .dbar.zero{min-width:0;width:10px!important;height:4px;padding:0;border:0;border-radius:2px;background:var(--ink)}
 .sheet .empty{margin:18px 0 0;color:var(--mute);font-weight:700}
 </style>
+<style>
+.chal{margin:0 0 18px;padding:10px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--mint);font-weight:800;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1deg)}
+.pastbtn{margin-top:14px}
+.btn.pink{background:var(--hot)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+.end .act2{margin-top:12px}
+.beat.lose{background:var(--sun)}.beat.tie{background:var(--sky)}
+.tagline{margin:0 0 6px;font-weight:800;color:var(--mute)}
+.split{margin:28px auto 0;max-width:460px;padding:16px 18px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:4px 4px 0 var(--ink)}
+.splitT{margin:0;font-weight:800;color:var(--mute);font-size:14px}
+.splitI{margin:4px 0 10px;font-size:26px;line-height:1.1}
+.sbars{display:grid;grid-template-columns:repeat(10,1fr);align-items:end;gap:4px;height:70px}
+.sbars i{display:block;border:2px solid var(--ink);border-bottom:0;border-radius:4px 4px 0 0}
+.slab{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-top:6px;border-top:3px solid var(--ink);font-weight:800;font-size:13px}
+.freeze{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;font-weight:700;font-size:14px}
+.freeze.dim{color:var(--mute)}
+.ice{flex:none;width:18px;height:18px;border:2.5px solid var(--ink);border-radius:5px;background:linear-gradient(135deg,#fff 0 35%,var(--sky) 36%);transform:rotate(8deg)}
+.tip{margin:16px 0 0;font-size:13px;color:var(--mute);font-weight:600}
+.past h2{margin:0 0 6px;font-size:clamp(28px,5vw,36px)}
+.plist{list-style:none;margin:20px 0;padding:0;display:grid;gap:10px}
+.plist li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--cream)}
+.pd small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+</style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="sheet">
     <button class="x" id="mClose" aria-label="Close">✕</button>
@@ -220,29 +254,48 @@ const firebaseConfig = {
 
 const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
 const P = [["Scary", "Cute", "Raccoons", 65], ["Sandwich", "Not a sandwich", "A taco", 75], ["Snack", "Meal", "Cereal at 11 p.m.", 55], ["Skill", "Luck", "Claw machines", 85], ["Overrated", "Underrated", "Ranch dressing", 55], ["Sandwich", "Not a sandwich", "A hot dog", 55], ["Salad", "Not a salad", "Potato salad", 55], ["Chill", "Intense", "Gym teachers", 80], ["Not art", "Art", "Video games", 70], ["Overhyped", "Lives up to the hype", "Getting your license", 85], ["Fancy", "Basic", "Cloth napkins", 15], ["Snack", "Meal", "Dumplings", 65], ["Sweet", "Savory", "Granola", 25], ["Weird", "Normal", "Shoes on in the house", 50], ["Useless", "Essential", "Landline phones", 8], ["Main character", "Side character", "Your best friend's sibling", 80], ["Cozy", "Creepy", "A cabin in the woods", 45], ["Boring", "Exciting", "Museums", 45], ["Weird", "Normal", "Dipping fries in a milkshake", 55], ["Dog energy", "Cat energy", "Morning people", 10], ["Not a sport", "Totally a sport", "Hiking", 30], ["Chill", "Intense", "Cooking shows", 70], ["Overpriced", "Worth it", "Fancy candles", 20], ["Waste of time", "Worth it", "Stretching", 75], ["Overrated", "Underrated", "Slippers", 75], ["Snack", "Meal", "A smoothie", 25], ["Easy", "Hard", "Remembering names", 65], ["Kid thing", "Adult thing", "Gardening", 85], ["Main character", "Side character", "Whoever brought the snacks", 60], ["Villain", "Hero", "Geese", 15], ["Boring", "Exciting", "Opening mail", 30], ["Useless", "Essential", "A junk drawer", 40], ["Indoor", "Outdoor", "Badminton", 70], ["Old school", "New school", "Vinyl records", 20], ["Introvert", "Extrovert", "Golden retrievers", 98], ["Boring", "Exciting", "Weddings", 55], ["Salad", "Not a salad", "Taco salad", 30], ["Waste of time", "Worth it", "Journaling", 55], ["Main character", "Side character", "Bus drivers", 75], ["Morning thing", "Night thing", "Deep conversations", 92], ["Sweet", "Savory", "Honey mustard", 45], ["Easy", "Hard", "Waking up on Mondays", 85], ["Overpriced", "Worth it", "Stadium hot dogs", 10], ["Morning thing", "Night thing", "Working out", 30], ["Dog energy", "Cat energy", "Drummers", 20], ["Overrated", "Underrated", "Crocs", 45], ["Calm", "Chaos", "A family road trip", 70], ["Skill", "Luck", "Monopoly", 72], ["Mid", "Elite", "Hot Cheetos", 70], ["Overrated", "Underrated", "Movie remakes", 20], ["Cozy", "Creepy", "Attics", 75], ["Skill", "Luck", "Fortnite", 25], ["Relaxing", "Stressful", "Baking", 30], ["Summer", "Winter", "Hot chocolate", 90], ["Peaceful", "Annoying", "Ceiling fans", 25], ["Little effort", "Lots of effort", "Halloween costumes", 70], ["Scary", "Cute", "Snakes", 20], ["Rude", "Totally fine", "Replying \"k\"", 15], ["Kid thing", "Adult thing", "Jigsaw puzzles", 60], ["Indoor", "Outdoor", "Tag", 90], ["Useless", "Essential", "Wristwatches", 35], ["Healthy", "Junk", "Pizza", 70], ["Forgettable", "Iconic", "School bells", 50], ["Healthy", "Junk", "Veggie straws", 55], ["Indoor", "Outdoor", "Pickleball", 65], ["Snack", "Meal", "Toast", 30], ["Cozy", "Creepy", "Snow falling at night", 15], ["Weird", "Normal", "Naming your car", 40], ["Calm", "Chaos", "A middle school cafeteria", 92], ["Scary", "Cute", "Garden gnomes", 50], ["Main character", "Side character", "The team captain", 15], ["Gross", "Delicious", "Tuna salad", 50], ["Snack", "Meal", "A salad", 60], ["Villain", "Hero", "Alarm clocks", 25], ["Fun", "Torture", "Cleaning your room", 75], ["Overhyped", "Lives up to the hype", "Opening day", 75], ["Peaceful", "Annoying", "Car alarms", 99], ["Red flag", "Green flag", "Having 50 tabs open", 40], ["Soup", "Not soup", "Gravy", 75], ["Introvert", "Extrovert", "A cat", 18], ["Summer", "Winter", "Flip-flops", 5], ["Overrated", "Underrated", "Black Friday sales", 25], ["Healthy", "Junk", "Banana bread", 55], ["Fancy", "Basic", "Olive Garden", 75], ["Boring", "Exciting", "School assemblies", 15], ["Not a sport", "Totally a sport", "Speedrunning video games", 30], ["Villain", "Hero", "Cats knocking things off tables", 30], ["Healthy", "Junk", "Energy drinks", 85], ["Little effort", "Lots of effort", "Microwave ramen", 10], ["Fancy", "Basic", "Fancy grocery stores", 15], ["Morning thing", "Night thing", "Watching cartoons", 20], ["Boring", "Exciting", "Baseball in person", 50], ["Rude", "Totally fine", "Asking for a bite", 60], ["Morning thing", "Night thing", "Ordering food", 85], ["Necessary", "Pointless", "Daylight saving time", 80], ["Soup", "Not soup", "Oatmeal", 70], ["Never", "Always", "Ranch on pizza", 40], ["Mid", "Elite", "Pretzel bites", 65], ["Chill", "Intense", "Board game night", 60], ["Weird", "Normal", "Peeling an orange in one piece", 70], ["Fancy", "Basic", "Croissants", 35], ["Overrated", "Underrated", "Spicy food", 45], ["Forgettable", "Iconic", "The Wii theme music", 85], ["Necessary", "Pointless", "Homework", 50], ["Dessert", "Not dessert", "Sweet potato casserole", 45], ["Boring", "Exciting", "Car shopping", 35], ["Necessary", "Pointless", "Car horns", 25], ["Calm", "Chaos", "A school fire drill", 70], ["Snack", "Meal", "Chips and salsa", 30], ["Peaceful", "Annoying", "White noise machines", 15], ["Overrated", "Underrated", "Thanksgiving leftovers", 85], ["Relaxing", "Stressful", "A long shower", 5], ["Healthy", "Junk", "Pretzels", 55], ["Calm", "Chaos", "A beach at sunrise", 5], ["Snack", "Meal", "A Hot Pocket", 55], ["Cringe", "Cool", "Matching outfits with friends", 35], ["Fun", "Torture", "Long car rides", 60], ["Easy", "Hard", "Folding a fitted sheet", 92], ["Kid thing", "Adult thing", "Legos", 35], ["Healthy", "Junk", "Rice cakes", 25], ["Villain", "Hero", "Bees", 75], ["Gross", "Delicious", "Eggplant", 50], ["Old school", "New school", "Mixtapes", 10], ["Useless", "Essential", "Eyebrows", 70], ["Summer", "Winter", "Lemonade", 5], ["Skill", "Luck", "Fantasy football", 60], ["Healthy", "Junk", "Sports drinks", 60], ["Weird", "Normal", "Cereal for dinner", 60], ["Useless", "Essential", "Socks", 92], ["Overrated", "Underrated", "Beach vacations", 45], ["Overpriced", "Worth it", "Designer sneakers", 25], ["Kid thing", "Adult thing", "Stuffed animals", 15], ["Red flag", "Green flag", "Owning a dog", 85], ["Easy", "Hard", "Learning a language", 85], ["Soup", "Not soup", "Gazpacho", 30], ["Peaceful", "Annoying", "A ticking clock", 55], ["Red flag", "Green flag", "Calling instead of texting", 50], ["Old school", "New school", "Comic books", 25], ["Weird", "Normal", "Eating pizza crust first", 15], ["Overrated", "Underrated", "Snow days", 60], ["Sandwich", "Not a sandwich", "A burger", 45], ["Useless", "Essential", "Measuring cups", 60], ["Kid thing", "Adult thing", "Trampoline parks", 25], ["Salad", "Not a salad", "Fruit salad", 40], ["Breakfast", "Dinner", "Bacon", 20], ["Not a sport", "Totally a sport", "Spelling bees", 10], ["Introvert", "Extrovert", "Parrots", 85], ["Sandwich", "Not a sandwich", "A gyro", 60], ["Relaxing", "Stressful", "Building IKEA furniture", 80], ["Necessary", "Pointless", "Pennies", 90], ["Sweet", "Savory", "Carrots", 55], ["Not art", "Art", "Latte art", 70], ["Boring", "Exciting", "The first snow", 85], ["Old school", "New school", "Cassette tapes", 5], ["Summer", "Winter", "Movie marathons", 75], ["Cringe", "Cool", "Karaoke", 50], ["Gross", "Delicious", "Olives", 50], ["Introvert", "Extrovert", "Dolphins", 90], ["Fun", "Torture", "Running the mile", 90], ["Kid thing", "Adult thing", "Crossword puzzles", 85], ["Overrated", "Underrated", "Sleeping in", 65], ["Indoor", "Outdoor", "Picnics", 95], ["Peaceful", "Annoying", "Rain on the roof", 5], ["Breakfast", "Dinner", "Omelets", 25], ["Summer", "Winter", "Baking cookies", 85], ["Weird", "Normal", "Reading the last page first", 15], ["Rude", "Totally fine", "Skipping the group photo", 60], ["Sweet", "Savory", "Peanut butter", 45], ["Soup", "Not soup", "Curry", 50], ["Rude", "Totally fine", "Leaving someone on read", 35], ["Scary", "Cute", "Owls", 70], ["Not a sport", "Totally a sport", "NASCAR", 65], ["Overrated", "Underrated", "Pumpkin spice anything", 22], ["Old school", "New school", "Polaroid cameras", 30], ["Healthy", "Junk", "Dark chocolate", 40], ["Rude", "Totally fine", "Speakerphone calls in public", 10], ["Not a sport", "Totally a sport", "Bowling", 55], ["Chill", "Intense", "Marching band", 80], ["Relaxing", "Stressful", "Packing for a trip", 70], ["Overrated", "Underrated", "Rainy days", 70], ["Sweet", "Savory", "Kettle corn", 25], ["Necessary", "Pointless", "Dress codes", 60], ["Relaxing", "Stressful", "Checking your grades", 85], ["Overrated", "Underrated", "Camping", 50], ["Cringe", "Cool", "A backpack on one shoulder", 62], ["Sweet", "Savory", "Teriyaki", 40], ["Sandwich", "Not a sandwich", "A sub", 5], ["Waste of time", "Worth it", "Ironing", 20], ["Breakfast", "Dinner", "Breakfast burrito", 25], ["Overrated", "Underrated", "Valentine's Day", 25], ["Healthy", "Junk", "Granola bars", 45], ["Skill", "Luck", "Picking the fastest checkout line", 85], ["Mid", "Elite", "Blue raspberry anything", 55], ["Kid thing", "Adult thing", "Coloring books", 25], ["Cozy", "Creepy", "Old hotels", 60], ["Snack", "Meal", "A quesadilla", 70], ["Skill", "Luck", "Rock paper scissors", 80], ["Snack", "Meal", "Yogurt", 25], ["Cozy", "Creepy", "A dark parking garage", 90], ["Boring", "Exciting", "Field trips", 75], ["Fancy", "Basic", "Wine glasses", 20], ["Dessert", "Not dessert", "A fruit cup", 55], ["Summer", "Winter", "Soup", 85], ["Cozy", "Creepy", "An empty playground at night", 92], ["Overpriced", "Worth it", "Video games at full price", 45], ["Useless", "Essential", "Paper maps", 15], ["Easy", "Hard", "Keeping a plant alive", 50], ["Soup", "Not soup", "Melted ice cream", 70], ["Dog energy", "Cat energy", "Coffee shops", 80], ["Dessert", "Not dessert", "Banana pudding", 5], ["Villain", "Hero", "Substitute teachers", 60], ["Cozy", "Creepy", "Train rides at night", 35], ["Not a sport", "Totally a sport", "Speed walking", 55], ["Red flag", "Green flag", "Being nice to waiters", 98], ["Overrated", "Underrated", "Sushi", 45], ["Mid", "Elite", "Chicken tenders", 80], ["Overpriced", "Worth it", "A warm winter coat", 80], ["Main character", "Side character", "Goalies", 70], ["Breakfast", "Dinner", "Grilled cheese", 65], ["Relaxing", "Stressful", "Taking a test", 90], ["Indoor", "Outdoor", "Hide and seek", 60], ["Scary", "Cute", "Sharks", 15], ["Dog energy", "Cat energy", "Basketball", 25], ["Easy", "Hard", "Cooking rice", 45], ["Cringe", "Cool", "Skateboarding", 85], ["Introvert", "Extrovert", "Pandas", 20], ["Relaxing", "Stressful", "Doing laundry", 40], ["Rude", "Totally fine", "Spoiling a show", 5], ["Overpriced", "Worth it", "Bottled water", 15], ["Overhyped", "Lives up to the hype", "Halloween", 75], ["Overrated", "Underrated", "Sunsets", 45], ["Cringe", "Cool", "Writing poetry", 50], ["Gross", "Delicious", "Mayonnaise", 45], ["Overrated", "Underrated", "Road trips", 65], ["Easy", "Hard", "Taking a good group photo", 75], ["Sandwich", "Not a sandwich", "A crepe", 85], ["Useless", "Essential", "The appendix", 10], ["Not a sport", "Totally a sport", "Cheerleading", 85], ["Overrated", "Underrated", "Board games", 75], ["Overhyped", "Lives up to the hype", "The first day of summer break", 90], ["Weird", "Normal", "Talking to plants", 35], ["Not a sport", "Totally a sport", "Fishing", 40], ["Overpriced", "Worth it", "Phone cases", 40], ["Sweet", "Savory", "Ketchup", 30], ["Breakfast", "Dinner", "Spaghetti", 95], ["Breakfast", "Dinner", "Steak", 92], ["Calm", "Chaos", "Black Friday at the mall", 98], ["Fun", "Torture", "Family photos", 70], ["Snack", "Meal", "Wings", 70], ["Summer", "Winter", "Sunscreen", 5], ["Rude", "Totally fine", "Double texting", 70], ["Kid thing", "Adult thing", "Bubble baths", 50], ["Villain", "Hero", "Lifeguards", 92], ["Peaceful", "Annoying", "Notifications", 90], ["Summer", "Winter", "Popsicles", 3], ["Overrated", "Underrated", "Public transit", 70], ["Mid", "Elite", "Garlic knots", 85], ["Not a sport", "Totally a sport", "Ballroom dancing", 70], ["Cheap", "Expensive", "Braces", 90], ["Overrated", "Underrated", "Waking up early", 45], ["Overpriced", "Worth it", "Haircuts", 55], ["Soup", "Not soup", "Cereal", 62], ["Little effort", "Lots of effort", "Homemade pizza", 85], ["Cringe", "Cool", "Socks with sandals", 30], ["Easy", "Hard", "Juggling", 85], ["Mid", "Elite", "Store-bought cookies", 35], ["Fun", "Torture", "Assigned seats", 70], ["Scary", "Cute", "Possums", 40], ["Overhyped", "Lives up to the hype", "Senior year", 60], ["Overrated", "Underrated", "Escape rooms", 60], ["Overpriced", "Worth it", "Streaming services", 50], ["Red flag", "Green flag", "Always running late", 15], ["Gross", "Delicious", "Sardines", 25], ["Scary", "Cute", "Chihuahuas", 55], ["Chill", "Intense", "Philly sports fans", 97], ["Cringe", "Cool", "Magic tricks", 45], ["Not a sport", "Totally a sport", "Paintball", 55], ["Sweet", "Savory", "Sweet potato fries", 40], ["Mid", "Elite", "Frozen grapes", 60], ["Boring", "Exciting", "Opening presents", 90], ["Cringe", "Cool", "Wearing your team's jersey", 70], ["Easy", "Hard", "Parallel parking", 80], ["Scary", "Cute", "Crabs", 40], ["Fancy", "Basic", "Truffle fries", 20], ["Breakfast", "Dinner", "Burgers", 85], ["Overpriced", "Worth it", "Car washes", 40], ["Mid", "Elite", "Water ice", 85], ["Easy", "Hard", "Eating with chopsticks", 45], ["Never", "Always", "Pineapple on pizza", 45], ["Breakfast", "Dinner", "Cold leftover pizza", 35], ["Skill", "Luck", "A good school photo", 75], ["Summer", "Winter", "Apple cider", 80], ["Overrated", "Underrated", "Secret Santa", 50], ["Overhyped", "Lives up to the hype", "Super Bowl commercials", 35], ["Gross", "Delicious", "Mushrooms", 55], ["Easy", "Hard", "Riding a bike", 15], ["Calm", "Chaos", "The group chat after a big game", 85], ["Fun", "Torture", "Moving to a new house", 75], ["Relaxing", "Stressful", "Grocery shopping", 50], ["Red flag", "Green flag", "Laughing at your own jokes", 55], ["Breakfast", "Dinner", "Pizza rolls", 70], ["Calm", "Chaos", "A library", 5], ["Overrated", "Underrated", "Brunch", 40], ["Overhyped", "Lives up to the hype", "Spring break", 75], ["Useless", "Essential", "Umbrellas", 75], ["Skill", "Luck", "Finding a parking spot", 80], ["Cringe", "Cool", "Rollerblading", 55], ["Old school", "New school", "Baggy jeans", 55], ["Calm", "Chaos", "A kitchen on Thanksgiving", 88], ["Morning thing", "Night thing", "Making big decisions", 40], ["Peaceful", "Annoying", "Birds at 5 a.m.", 70], ["Necessary", "Pointless", "Small talk", 50], ["Fun", "Torture", "Bowling with bumpers", 20], ["Not a sport", "Totally a sport", "Competitive eating", 35], ["Sweet", "Savory", "Popcorn", 72], ["Peaceful", "Annoying", "Leaf blowers", 95], ["Not a sport", "Totally a sport", "Rock climbing", 85], ["Rude", "Totally fine", "Splitting the check exactly", 75], ["Snack", "Meal", "Instant oatmeal", 55], ["Overhyped", "Lives up to the hype", "New Year's Eve", 25], ["Gross", "Delicious", "Peanut butter and pickles", 25], ["Overrated", "Underrated", "Reality TV", 40], ["Kid thing", "Adult thing", "Collecting coins", 65], ["Morning thing", "Night thing", "Listening to sad songs", 85], ["Weird", "Normal", "Biting a Kit Kat without breaking it", 15], ["Snack", "Meal", "Leftover fries", 30], ["Relaxing", "Stressful", "Driving on the highway", 70], ["Scary", "Cute", "Frogs", 65], ["Sweet", "Savory", "Chocolate-covered pretzels", 40], ["Kid thing", "Adult thing", "Napping", 60], ["Healthy", "Junk", "Chocolate milk", 60], ["Indoor", "Outdoor", "Trampolines", 60], ["Summer", "Winter", "Pumpkin pie", 85], ["Not art", "Art", "Graffiti", 75], ["Breakfast", "Dinner", "Fried rice", 85], ["Never", "Always", "Hot sauce on everything", 40], ["Relaxing", "Stressful", "Getting a haircut", 40], ["Rude", "Totally fine", "Texting during dinner", 30], ["Chill", "Intense", "Bowling leagues", 45], ["Healthy", "Junk", "Acai bowls", 30], ["Snack", "Meal", "A charcuterie board", 50], ["Red flag", "Green flag", "Replying instantly", 65], ["Summer", "Winter", "Grilled corn", 10], ["Relaxing", "Stressful", "Coloring", 10], ["Mid", "Elite", "Cafeteria pizza", 30], ["Overrated", "Underrated", "Mashed potatoes", 70], ["Morning thing", "Night thing", "Going for a run", 25], ["Fun", "Torture", "Haunted houses", 40], ["Snack", "Meal", "A bagel", 55], ["Peaceful", "Annoying", "Ocean waves", 5], ["Mid", "Elite", "A Philly cheesesteak", 86], ["Overrated", "Underrated", "Candy corn", 30], ["Breakfast", "Dinner", "Waffles", 10], ["Cheap", "Expensive", "College tuition", 99], ["Overpriced", "Worth it", "Movie theater popcorn", 15], ["Skill", "Luck", "Uno", 62], ["Chill", "Intense", "Book clubs", 15], ["Overrated", "Underrated", "Fancy coffee drinks", 30], ["Mid", "Elite", "Pickles", 55], ["Villain", "Hero", "Spiders", 45], ["Summer", "Winter", "Watermelon", 3], ["Overpriced", "Worth it", "Concert tickets", 30], ["Forgettable", "Iconic", "The ice cream truck song", 80], ["Little effort", "Lots of effort", "A friendship bracelet", 60], ["Overrated", "Underrated", "Theme parks", 45], ["Skill", "Luck", "Golf", 25], ["Overhyped", "Lives up to the hype", "Turning 16", 70], ["Peaceful", "Annoying", "Loud chewing", 92], ["Cringe", "Cool", "Dancing at weddings", 55], ["Cozy", "Creepy", "Candlelight", 15], ["Fancy", "Basic", "Tennis", 30], ["Overrated", "Underrated", "Diners", 80], ["Cringe", "Cool", "Owning a lot of plants", 70], ["Breakfast", "Dinner", "Pizza bagels", 65], ["Snack", "Meal", "A soft pretzel", 30], ["Scary", "Cute", "Porcelain dolls", 10], ["Cozy", "Creepy", "Thunderstorms at night", 35], ["Skill", "Luck", "Chess", 5], ["Overrated", "Underrated", "Selfies", 35], ["Breakfast", "Dinner", "French toast", 12], ["Calm", "Chaos", "A yoga class", 5], ["Soup", "Not soup", "Pho", 10], ["Easy", "Hard", "Wrapping a burrito", 60], ["Mid", "Elite", "Soft serve", 65], ["Main character", "Side character", "The new kid at school", 35], ["Gross", "Delicious", "Coconut", 65], ["Cheap", "Expensive", "Eggs", 55], ["Overpriced", "Worth it", "Airport food", 5], ["Villain", "Hero", "Crossing guards", 90], ["Skill", "Luck", "Scrabble", 30], ["Salad", "Not a salad", "Egg salad", 70], ["Fun", "Torture", "Group projects", 80], ["Skill", "Luck", "Tetris", 15], ["Overrated", "Underrated", "Libraries", 85], ["Kid thing", "Adult thing", "Water balloons", 20], ["Breakfast", "Dinner", "Hash browns", 15], ["Mid", "Elite", "Gummy worms", 55], ["Overpriced", "Worth it", "A good mattress", 90], ["Peaceful", "Annoying", "Lawn mowers", 75], ["Skill", "Luck", "Trivia night", 20], ["Dog energy", "Cat energy", "Librarians", 85], ["Rude", "Totally fine", "Eating the last slice without asking", 20], ["Boring", "Exciting", "Airports", 50], ["Breakfast", "Dinner", "Tacos", 80], ["Snack", "Meal", "A bowl of fruit", 20], ["Gross", "Delicious", "Cottage cheese", 40], ["Overpriced", "Worth it", "Prom", 30], ["Villain", "Hero", "Squirrels", 50], ["Sweet", "Savory", "Caramel popcorn", 10], ["Not a sport", "Totally a sport", "Pool (billiards)", 50], ["Snack", "Meal", "Ramen", 85], ["Cozy", "Creepy", "Basements", 70], ["Main character", "Side character", "Baristas", 70], ["Weird", "Normal", "Pouring milk before cereal", 20], ["Fancy", "Basic", "Scented candles", 50], ["Peaceful", "Annoying", "Keyboard clicking", 55], ["Scary", "Cute", "Bats", 30], ["Snack", "Meal", "A protein bar", 15], ["Forgettable", "Iconic", "Snow day announcements", 60], ["Boring", "Exciting", "Getting a new phone", 75], ["Cozy", "Creepy", "An empty mall", 85], ["Cringe", "Cool", "A giant water bottle", 60], ["Kid thing", "Adult thing", "Bedtime stories", 15], ["Not a sport", "Totally a sport", "Jump rope", 60], ["Never", "Always", "Ice in milk", 10], ["Fun", "Torture", "Gym class", 40], ["Overrated", "Underrated", "Bagels", 60], ["Cozy", "Creepy", "Fog", 70], ["Not a sport", "Totally a sport", "Esports", 50], ["Soup", "Not soup", "A smoothie bowl", 85], ["Gross", "Delicious", "Raisins", 45], ["Old school", "New school", "QR code menus", 95], ["Summer", "Winter", "Hot tea", 75], ["Skill", "Luck", "Poker", 45], ["Rude", "Totally fine", "Wearing white to a wedding", 10], ["Overrated", "Underrated", "Mini golf", 70], ["Necessary", "Pointless", "Fire drills", 25], ["Old school", "New school", "Film cameras", 10], ["Peaceful", "Annoying", "Wind chimes", 55], ["Healthy", "Junk", "Orange juice", 40], ["Mid", "Elite", "Cinnamon rolls", 85], ["Necessary", "Pointless", "Reply-all emails", 85], ["Overrated", "Underrated", "Group chats", 45], ["Scary", "Cute", "Clowns", 10], ["Main character", "Side character", "The class clown", 40], ["Easy", "Hard", "Opening a pickle jar", 65], ["Snack", "Meal", "Nachos", 55], ["Cringe", "Cool", "Car bumper stickers", 50], ["Necessary", "Pointless", "Learning cursive", 78], ["Villain", "Hero", "Lunch ladies", 85], ["Useless", "Essential", "Fax machines", 5], ["Indoor", "Outdoor", "Swimming", 60], ["Kid thing", "Adult thing", "Juice boxes", 10], ["Old school", "New school", "Arcades", 20], ["Overpriced", "Worth it", "AirPods", 45], ["Useless", "Essential", "Phone chargers", 98], ["Necessary", "Pointless", "Wrapping paper", 60], ["Dog energy", "Cat energy", "Summer", 20], ["Sweet", "Savory", "Barbecue sauce", 35], ["Sandwich", "Not a sandwich", "A sloppy joe", 25], ["Weird", "Normal", "Sleeping with socks on", 50], ["Not art", "Art", "Sandcastles", 70], ["Useless", "Essential", "Spoons", 95], ["Relaxing", "Stressful", "Planning a trip", 50], ["Sandwich", "Not a sandwich", "A lettuce wrap", 75], ["Dessert", "Not dessert", "Yogurt parfait", 50], ["Red flag", "Green flag", "Not liking music", 10], ["Skill", "Luck", "Mario Kart", 40], ["Kid thing", "Adult thing", "Coffee", 90], ["Useless", "Essential", "The pinky toe", 35], ["Red flag", "Green flag", "Never posting on social media", 60], ["Sandwich", "Not a sandwich", "A folded slice of pizza", 60], ["Overrated", "Underrated", "Mac and cheese", 55], ["Gross", "Delicious", "Black licorice", 25], ["Cringe", "Cool", "Baby-talking your pet", 40], ["Summer", "Winter", "Ice cream", 10], ["Red flag", "Green flag", "Hating dogs", 10], ["Peaceful", "Annoying", "A cat purring", 5], ["Skill", "Luck", "Minesweeper", 55], ["Salad", "Not a salad", "Pasta salad", 45], ["Not a sport", "Totally a sport", "Dodgeball", 70], ["Easy", "Hard", "Tying a tie", 55], ["Waste of time", "Worth it", "Making your bed", 50], ["Kid thing", "Adult thing", "Building blanket forts", 15], ["Soup", "Not soup", "Chili", 35], ["Fancy", "Basic", "Sparkling water", 40], ["Villain", "Hero", "Mosquitoes", 2], ["Overpriced", "Worth it", "Gaming chairs", 30], ["Cringe", "Cool", "Clapping when the plane lands", 15], ["Gross", "Delicious", "Pickled eggs", 15], ["Old school", "New school", "Roller skating", 25], ["Waste of time", "Worth it", "Meal prepping", 75], ["Overrated", "Underrated", "Brussels sprouts", 70], ["Soup", "Not soup", "Stew", 25], ["Relaxing", "Stressful", "Going to the dentist", 85], ["Calm", "Chaos", "The last day of school", 85], ["Red flag", "Green flag", "Knowing how to cook", 95], ["Snack", "Meal", "A burrito", 82], ["Boring", "Exciting", "Golf on TV", 10], ["Old school", "New school", "Bucket hats", 45], ["Skill", "Luck", "Bingo", 95], ["Calm", "Chaos", "A snow day morning", 40], ["Indoor", "Outdoor", "Blowing bubbles", 90], ["Necessary", "Pointless", "Terms and conditions", 55], ["Skill", "Luck", "Darts", 30], ["Overpriced", "Worth it", "Theme park tickets", 30], ["Red flag", "Green flag", "Talking during movies", 10], ["Breakfast", "Dinner", "Pancakes", 12], ["Overhyped", "Lives up to the hype", "Graduation", 70], ["Useless", "Essential", "Calculators", 70], ["Introvert", "Extrovert", "Turtles", 10], ["Red flag", "Green flag", "No favorite movie", 30], ["Morning thing", "Night thing", "Reading a book", 75], ["Cheap", "Expensive", "Gas", 70], ["Indoor", "Outdoor", "Volleyball", 70], ["Necessary", "Pointless", "Ironing clothes", 70], ["Cringe", "Cool", "Sunglasses indoors", 20], ["Scary", "Cute", "Hamsters", 92], ["Useless", "Essential", "Belts", 55], ["Mid", "Elite", "Gas station pizza", 25], ["Indoor", "Outdoor", "Ping pong", 35], ["Calm", "Chaos", "A toddler's birthday party", 92], ["Snack", "Meal", "Mozzarella sticks", 25], ["Rude", "Totally fine", "Leaving a party without saying bye", 55], ["Old school", "New school", "Handwritten letters", 5], ["Chill", "Intense", "Spin class", 90], ["Dog energy", "Cat energy", "Night owls", 85], ["Fancy", "Basic", "Avocado toast", 55], ["Gross", "Delicious", "Blue cheese", 35], ["Easy", "Hard", "Doing a pull-up", 75], ["Sweet", "Savory", "Syrup on bacon", 45], ["Main character", "Side character", "Camp counselors", 50], ["Easy", "Hard", "Making new friends", 60], ["Rude", "Totally fine", "Headphones in while someone talks to you", 25], ["Never", "Always", "Ketchup on eggs", 25], ["Not a sport", "Totally a sport", "Yoga", 35], ["Useless", "Essential", "Wisdom teeth", 10], ["Cozy", "Creepy", "Antique shops", 50], ["Scary", "Cute", "Goats", 75], ["Cozy", "Creepy", "Howling wind", 65], ["Boring", "Exciting", "A package arriving", 85], ["Rude", "Totally fine", "Unfollowing an old friend", 60], ["Easy", "Hard", "Whistling", 40], ["Scary", "Cute", "Jellyfish", 40], ["Gross", "Delicious", "Sauerkraut", 40], ["Dog energy", "Cat energy", "The beach", 25], ["Overhyped", "Lives up to the hype", "Trending restaurants", 30], ["Overrated", "Underrated", "Movie sequels", 30], ["Rude", "Totally fine", "Showing up 10 minutes late", 45], ["Forgettable", "Iconic", "Birthday candles", 55], ["Cringe", "Cool", "Fanny packs", 50], ["Morning thing", "Night thing", "Showering", 50], ["Sweet", "Savory", "Corn", 35], ["Mid", "Elite", "Fruit snacks", 55], ["Morning thing", "Night thing", "Walking the dog", 45], ["Not art", "Art", "Tattoos", 85], ["Boring", "Exciting", "Science fairs", 45], ["Fancy", "Basic", "Monogrammed towels", 15], ["Villain", "Hero", "Seagulls", 22], ["Overrated", "Underrated", "Fall", 40], ["Fancy", "Basic", "Matcha", 35], ["Mid", "Elite", "Cheese fries", 80], ["Overrated", "Underrated", "Hoodies", 70], ["Weird", "Normal", "Showering at night", 80], ["Easy", "Hard", "Doing a cartwheel", 60], ["Summer", "Winter", "Sweatpants", 75], ["Healthy", "Junk", "Turkey sandwiches", 30], ["Necessary", "Pointless", "Neckties", 80], ["Indoor", "Outdoor", "Laser tag", 25], ["Villain", "Hero", "Snowplow drivers", 90], ["Useless", "Essential", "Middle names", 25], ["Relaxing", "Stressful", "Ranked video games", 75], ["Skill", "Luck", "Hitting a half-court shot", 60], ["Snack", "Meal", "Trail mix", 10], ["Relaxing", "Stressful", "Waiting for a text back", 80], ["Chill", "Intense", "Hockey fans", 90], ["Dog energy", "Cat energy", "Winter", 75], ["Cheap", "Expensive", "Textbooks", 90], ["Waste of time", "Worth it", "Flossing", 70], ["Indoor", "Outdoor", "Hammocks", 92], ["Necessary", "Pointless", "Read receipts", 60], ["Kid thing", "Adult thing", "Doing taxes", 98], ["Soup", "Not soup", "Queso dip", 70], ["Villain", "Hero", "Pigeons", 30], ["Sandwich", "Not a sandwich", "A Pop-Tart", 90], ["Breakfast", "Dinner", "Biscuits and gravy", 25], ["Sweet", "Savory", "Sweet and sour chicken", 45], ["Overpriced", "Worth it", "Gym memberships", 45], ["Sandwich", "Not a sandwich", "An Oreo", 80], ["Breakfast", "Dinner", "Scrambled eggs", 25], ["Skill", "Luck", "Cornhole", 35], ["Cheap", "Expensive", "Movie tickets", 65], ["Relaxing", "Stressful", "Group FaceTime", 55], ["Overrated", "Underrated", "New Year's resolutions", 20], ["Cringe", "Cool", "Flip phones", 55], ["Never", "Always", "Salt on watermelon", 25], ["Overrated", "Underrated", "Audiobooks", 70], ["Little effort", "Lots of effort", "Instant mac and cheese", 10], ["Rude", "Totally fine", "Reclining your airplane seat", 50], ["Scary", "Cute", "Penguins", 95], ["Villain", "Hero", "Parking officers", 20], ["Not art", "Art", "Sneaker design", 75], ["Overrated", "Underrated", "Gingerbread houses", 45], ["Gross", "Delicious", "Liver", 10], ["Weird", "Normal", "Sleeping with the TV on", 65], ["Fun", "Torture", "Shopping for jeans", 70], ["Overhyped", "Lives up to the hype", "Viral recipes", 25], ["Sandwich", "Not a sandwich", "A wrap", 60], ["Not art", "Art", "Cake decorating", 80], ["Calm", "Chaos", "Airport security", 70], ["Cozy", "Creepy", "Fireplaces", 5], ["Gross", "Delicious", "Anchovies", 25], ["Sweet", "Savory", "Cornbread", 40], ["Red flag", "Green flag", "Lots of houseplants", 80], ["Mid", "Elite", "Tastykakes", 65], ["Skill", "Luck", "Guessing jelly beans in a jar", 80], ["Overrated", "Underrated", "Water parks", 55], ["Breakfast", "Dinner", "Chicken and waffles", 50], ["Chill", "Intense", "Yard sales", 20], ["Boring", "Exciting", "Meetings", 3], ["Kid thing", "Adult thing", "Chicken nuggets", 25], ["Sandwich", "Not a sandwich", "An ice cream sandwich", 50], ["Calm", "Chaos", "Costco on a Saturday", 90]];
+const SITE = "https://rileyclaytonross-png.github.io/spectrum/"; // link added to shared results ("" = none, e.g. for portals that forbid outside links)
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const now = new Date(), T = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const EPOCH = new Date(2026, 11, 12);
-const dnOf = d => Math.max(1, Math.round((d - EPOCH) / 864e5) + 1);
+const dayIdx = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5);
+const dnOf = d => Math.max(1, dayIdx(d) + 1);
+const dateOfDn = n => new Date(EPOCH.getFullYear(), EPOCH.getMonth(), EPOCH.getDate() + n - 1);
 const keyOf = d => "d" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
-const dayN = dnOf(T), key = keyOf(T), DAYS = Math.floor(P.length / 7);
-const R = P.slice(((dayN - 1) % DAYS) * 7, ((dayN - 1) % DAYS) * 7 + 7);
-const SITE = "https://rileyclaytonross-png.github.io/spectrum/"; // link added to shared results ("" = none)
-const ptsFor = d => Math.round(Math.max(0, 100 - d * 2));
-const tnFor = d => d <= 5 ? 0 : d <= 12 ? 1 : d <= 25 ? 2 : 3;
-const NAMES = ["Bullseye", "Close", "Near", "Way off"], EMO = ["🎯", "🟩", "🟨", "🟥"];
-$("dayLabel").textContent = "#" + dayN + " · " + T.toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
+const dateOfKey = k => new Date(+k.slice(1, 5), +k.slice(5, 7) - 1, +k.slice(7, 9));
+const TODAY_N = dnOf(T), TODAY_KEY = keyOf(T), DAYS = Math.floor(P.length / 7);
+const roundsFor = n => { const o = ((n - 1) % DAYS) * 7; return P.slice(o, o + 7); };
+const fmtDate = d => d.toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
 
-// ---------- saved progress (this browser) ----------
-const LS = "spectrum-" + key;
-let st = {key, picks: [], crowd: [], n: [], bins: [], pct: [], agree: [], sent: [], view: -1, beat: null, fin: false};
-try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.key === key) st = Object.assign(st, s); } catch (e) {}
-const persist = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
-let hist = {}; try { hist = JSON.parse(localStorage.getItem("spectrum-hist")) || {}; } catch (e) {}
-const saveHist = () => { try { localStorage.setItem("spectrum-hist", JSON.stringify(hist)); } catch (e) {} };
+// ---------- current game (today, or a past day in practice) ----------
+let dn = TODAY_N, key = TODAY_KEY, R = roundsFor(dn), practice = false;
+const ARR = ["picks", "crowd", "n", "bins", "pct", "agree", "sent"];
+const lsKey = () => (practice ? "spectrum-p-" : "spectrum-") + key;
+function load() {
+  let s = {key, picks: [], crowd: [], n: [], bins: [], pct: [], agree: [], sent: [], view: -1, beat: null, fin: false};
+  try { const x = JSON.parse(localStorage.getItem(lsKey())); if (x && x.key === key) s = Object.assign(s, x); } catch (e) {}
+  ARR.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  return s;
+}
+let st = load();
+const persist = () => { try { localStorage.setItem(lsKey(), JSON.stringify(st)); } catch (e) {} };
+const readMap = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const saveMap = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let hist = readMap("spectrum-hist"), phist = readMap("spectrum-phist");
+function setLabel() { $("dayLabel").textContent = (practice ? "Practice · " : "") + "#" + dn + " · " + fmtDate(dateOfDn(dn)); }
+setLabel();
+
+// ---------- friend challenge (?c=score&d=day) ----------
+let challenge = null;
+{
+  const p = new URLSearchParams(location.search), c = Number(p.get("c")), d = Number(p.get("d"));
+  const CK = "spectrum-ch-" + TODAY_KEY;
+  if (p.has("c") && Number.isInteger(c) && c >= 0 && c <= 700 && d === TODAY_N) { challenge = {score: c}; saveMap(CK, challenge); }
+  else { const saved = readMap(CK); if (Number.isInteger(saved.score)) challenge = saved; }
+}
 
 // ---------- Firebase ----------
 let FB = null, fs = null, uid = null, fbState = "connecting", saveFail = false, q = Promise.resolve();
@@ -272,30 +325,33 @@ async function readCrowd(i) {
   catch (e) { console.warn("Spectrum: crowd read failed", e); return null; }
 }
 function sendVote(i, v) {
-  if (fbState !== "on" || st.sent[i]) return;
-  const b = FB.writeBatch(fs);
-  b.set(FB.doc(fs, "days", key, "rounds", String(i), "votes", uid), {v});
-  b.set(roundRef(i), {n: FB.increment(1), h: {[String(v)]: FB.increment(1)}}, {merge: true});
-  q = q.then(() => withTimeout(b.commit(), 10000)).then(() => { st.sent[i] = 1; persist(); if (saveFail) { saveFail = false; setNet(); } })
-    .catch(e => { console.warn("Spectrum: vote failed", e); if (e && e.code === "permission-denied") { st.sent[i] = 1; persist(); } else { saveFail = true; setNet(); } });
+  if (practice || fbState !== "on" || st.sent[i]) return;
+  const k0 = key, s0 = st, b = FB.writeBatch(fs);
+  b.set(FB.doc(fs, "days", k0, "rounds", String(i), "votes", uid), {v});
+  b.set(FB.doc(fs, "days", k0, "rounds", String(i)), {n: FB.increment(1), h: {[String(v)]: FB.increment(1)}}, {merge: true});
+  q = q.then(() => withTimeout(b.commit(), 10000)).then(() => { s0.sent[i] = 1; if (s0 === st) persist(); if (saveFail) { saveFail = false; setNet(); } })
+    .catch(e => { console.warn("Spectrum: vote failed", e); if (e && e.code === "permission-denied") { s0.sent[i] = 1; if (s0 === st) persist(); } else { saveFail = true; setNet(); } });
 }
 async function finishOnline(total) {
-  if (fbState !== "on" || st.fin) return;
-  const bucket = Math.min(70, Math.floor(total / 10)), dayRef = FB.doc(fs, "days", key);
+  if (practice || fbState !== "on" || st.fin) return;
+  const s0 = st, bucket = Math.min(70, Math.floor(total / 10)), dayRef = FB.doc(fs, "days", key);
   try {
     const s = await withTimeout(FB.getDoc(dayRef), 5000), d = s.exists() ? s.data() : {n: 0, h: {}};
     let below = 0, cnt = 0;
     for (const k in d.h || {}) { const b = +k, c = +d.h[k]; if (Number.isInteger(b) && c > 0) { cnt += c; if (b < bucket) below += c; } }
-    st.beat = cnt >= 3 ? Math.round(100 * below / cnt) : null;
+    s0.beat = cnt >= 3 ? Math.round(100 * below / cnt) : null;
     const b = FB.writeBatch(fs);
     b.set(FB.doc(fs, "days", key, "finishers", uid), {v: bucket});
     b.set(dayRef, {n: FB.increment(1), h: {[String(bucket)]: FB.increment(1)}}, {merge: true});
     await q; await withTimeout(b.commit(), 10000);
   } catch (e) { console.warn("Spectrum: finish failed", e); }
-  st.fin = true; persist();
+  s0.fin = true; if (s0 === st) persist();
 }
 
 // ---------- scoring ----------
+const ptsFor = d => Math.round(Math.max(0, 100 - d * 2));
+const tnFor = d => d <= 5 ? 0 : d <= 12 ? 1 : d <= 25 ? 2 : 3;
+const NAMES = ["Bullseye", "Close", "Near", "Way off"], EMO = ["🎯", "🟩", "🟨", "🟥"];
 const D = i => Math.abs(st.picks[i] - st.crowd[i]);
 const PT = i => ptsFor(D(i)), TNi = i => tnFor(D(i));
 const tile = (i, c = "", sty = "") => `<i class="tile t${TNi(i)} ${c}" style="${sty}" role="img" aria-label="${NAMES[TNi(i)]}"></i>`;
@@ -317,17 +373,36 @@ function crowdFrom(i, d, v) {
     pct: Math.round(100 * pairs.filter(([x]) => Math.abs(x - avg) > dd).reduce((s, p) => s + p[1], 0) / n),
     agree: Math.round(100 * pairs.filter(([x]) => Math.abs(x - v) <= 10).reduce((s, p) => s + p[1], 0) / n)};
 }
-
-// ---------- streaks ----------
-function streaks() {
-  const has = k => hist[k] != null; let cur = 0; const d = new Date(T);
-  if (!has(keyOf(d))) d.setDate(d.getDate() - 1);
-  while (has(keyOf(d))) { cur++; d.setDate(d.getDate() - 1); }
-  let best = 0, run = 0, prev = null;
-  for (const k of Object.keys(hist).sort()) { const dt = new Date(+k.slice(1, 5), +k.slice(5, 7) - 1, +k.slice(7, 9)); run = prev && Math.round((dt - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = dt; }
-  return {cur, best: Math.max(best, cur)};
+function mostSplit() {
+  let best = null;
+  st.bins.forEach((b, i) => {
+    if (!Array.isArray(b)) return; const n = b.reduce((a, c) => a + c, 0); if (n < 3) return;
+    const m = b.reduce((a, c, k) => a + c * (k * 10 + 5), 0) / n;
+    const sd = Math.sqrt(b.reduce((a, c, k) => a + c * (k * 10 + 5 - m) ** 2, 0) / n);
+    if (!best || sd > best.sd) best = {i, sd, b};
+  });
+  return best;
 }
-function updateChip() { const s = streaks(); $("streakN").textContent = s.cur; $("statsBtn").classList.toggle("lit", s.cur > 0); }
+
+// ---------- streaks (with freezes earned every 7 days in a row) ----------
+function streakInfo() {
+  const days = [...new Set(Object.keys(hist).filter(k => /^d\d{8}$/.test(k)).map(k => dayIdx(dateOfKey(k))))].sort((a, b) => a - b);
+  let run = 0, best = 0, freezes = 0, prev = null, used = 0;
+  for (const d of days) {
+    if (prev === null) run = 1;
+    else { const gap = d - prev - 1; if (gap === 0) run++; else if (gap === 1 && freezes > 0) { freezes--; used++; run++; } else run = 1; }
+    if (run % 7 === 0) freezes = Math.min(2, freezes + 1);
+    best = Math.max(best, run); prev = d;
+  }
+  const gapToday = prev === null ? null : dayIdx(T) - prev;
+  let cur = 0, saving = false;
+  if (gapToday !== null) {
+    if (gapToday <= 1) cur = run;
+    else if (gapToday === 2 && freezes > 0) { cur = run; saving = true; }
+  }
+  return {cur, best: Math.max(best, cur), freezes, saving, used};
+}
+function updateChip() { const s = streakInfo(); $("streakN").textContent = s.cur; $("statsBtn").classList.toggle("lit", s.cur > 0); }
 
 // ---------- effects ----------
 function countUp(el, from, to, ms, fmt = v => v) {
@@ -347,12 +422,13 @@ function shake() { if (RM) return; const c = $("card"); c.classList.remove("shak
 function binColor(k) { const a = [255, 210, 63], b = [255, 90, 138], t = k / 9; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * t)).join(",")})`; }
 
 // ---------- screens ----------
+const INTRO = $("card").innerHTML;
 function render() {
   const c = $("card");
   if (st.view < 0) return;
   if (st.view >= 7) { c.innerHTML = endHTML(); bindEnd(); return; }
   const i = st.view, [l, r, item] = R[i], done = st.crowd[i] != null;
-  c.innerHTML = `<div class="top"><span class="prog">${R.map((_, k) => `<i class="${k < i || (k === i && done) ? "done" : ""}"></i>`).join("")}</span><span><span class="rl">Round </span>${i + 1} of 7</span><span class="score" id="sc">${total()} pts</span></div>
+  c.innerHTML = `<div class="top"><span class="prog">${R.map((_, k) => `<i class="${k < i || (k === i && done) ? "done" : ""}"></i>`).join("")}</span><span>${practice ? "Practice " : '<span class="rl">Round </span>'}${i + 1} of 7</span><span class="score" id="sc">${total()} pts</span></div>
   <p class="item disp pop">${esc(item)}</p>
   <div class="ends"><b>${esc(l)}</b><b>${esc(r)}</b></div>
   <div class="lane"><div class="hist" id="hist"></div><div class="mk" id="mk" hidden><span>Crowd</span></div></div>
@@ -370,12 +446,13 @@ let locking = false;
 async function lock(i) {
   if (locking) return; locking = true;
   const btn = $("lock"), sl = $("sl"); btn.disabled = true; btn.textContent = "Checking the crowd…"; sl.disabled = true;
-  const v = +sl.value, before = total(), d = await readCrowd(i), cr = crowdFrom(i, d, v);
+  const s0 = st, v = +sl.value, before = total(), d = await readCrowd(i), cr = crowdFrom(i, d, v);
+  locking = false;
+  if (s0 !== st) return; // switched games while waiting
   st.picks[i] = v; st.crowd[i] = cr.c; st.n[i] = cr.n; st.bins[i] = cr.bins; st.pct[i] = cr.pct; st.agree[i] = cr.agree;
   persist(); sendVote(i, v);
   const y = $("you"); y.className = ""; y.textContent = "You"; y.style.left = v + "%";
   document.querySelectorAll(".prog i")[i].classList.add("done");
-  locking = false;
   reveal(i, true, before);
 }
 
@@ -395,7 +472,10 @@ function reveal(i, anim, before) {
   <button class="btn big" id="next">${last ? "See results" : "Next"}</button>`;
   $("next").onclick = () => {
     st.view = i + 1;
-    if (st.view >= 7 && hist[key] == null) { hist[key] = total(); saveHist(); updateChip(); }
+    if (st.view >= 7) {
+      if (practice) { phist[key] = total(); saveMap("spectrum-phist", phist); }
+      else if (hist[key] == null) { hist[key] = total(); saveMap("spectrum-hist", hist); updateChip(); }
+    }
     persist(); render(); window.scrollTo({top: 0});
   };
   if (anim) {
@@ -406,62 +486,137 @@ function reveal(i, anim, before) {
 }
 
 function shareText() {
-  const s = streaks().cur;
-  return "Spectrum #" + dayN + (s > 1 ? " · 🔥" + s : "") + "\n" + R.map((_, i) => EMO[TNi(i)]).join("") + "\n" + total() + "/700" + (st.beat != null ? " · beat " + st.beat + "% of players" : "") + (SITE ? "\n" + SITE : "");
+  const s = streakInfo().cur;
+  return "Spectrum #" + dn + (s > 1 ? " · 🔥" + s : "") + "\n" + R.map((_, i) => EMO[TNi(i)]).join("") + "\n" + total() + "/700" + (st.beat != null ? " · beat " + st.beat + "% of players" : "") + (SITE ? "\n" + SITE : "");
 }
+const challengeText = () => `I got ${total()}/700 on Spectrum #${dn}. Can you beat me?\n${SITE}?c=${total()}&d=${dn}`;
 function numsHTML() {
-  const s = streaks(), v = Object.values(hist), avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0;
+  const s = streakInfo(), v = Object.values(hist), avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0;
   return `<div class="${s.cur ? "lit" : ""}"><b>${s.cur}</b><span>Streak</span></div><div><b>${v.length}</b><span>Played</span></div><div><b>${avg}</b><span>Average</span></div>`;
 }
+function freezeHTML() {
+  const s = streakInfo();
+  if (s.saving) return `<p class="freeze"><i class="ice"></i>You missed a day, but a streak freeze is saving your streak. Play today to keep it.</p>`;
+  if (s.freezes > 0) return `<p class="freeze"><i class="ice"></i>${s.freezes} streak freeze${s.freezes > 1 ? "s" : ""} saved. ${s.freezes > 1 ? "They protect" : "It protects"} your streak if you miss a day.</p>`;
+  const toGo = 7 - (s.cur % 7);
+  return `<p class="freeze dim"><i class="ice"></i>Play ${toGo} more day${toGo > 1 ? "s" : ""} in a row to earn a streak freeze.</p>`;
+}
+function splitHTML() {
+  const m = mostSplit(); if (!m) return "";
+  const [l, r, item] = R[m.i], mx = Math.max(...m.b);
+  return `<div class="split"><p class="splitT">Most split today</p><p class="splitI disp">${esc(item)}</p>
+  <div class="sbars">${m.b.map((c, k) => `<i style="height:${c ? Math.max(8, c / mx * 100) : 0}%;background:${binColor(k)}"></i>`).join("")}</div>
+  <div class="slab"><span>${esc(l)}</span><span>${esc(r)}</span></div></div>`;
+}
+const pastAvailable = () => TODAY_N > 1;
 function endHTML() {
   const t = total(), msg = t >= 600 ? "Mind reader" : t >= 450 ? "You get people" : t >= 300 ? "Your own wavelength" : "Proudly different";
+  if (practice) return `<div class="end"><p class="tagline">Practice: #${dn} · ${esc(fmtDate(dateOfDn(dn)))}</p><h2 class="disp">${esc(msg)}</h2><p class="bigscore disp"><span id="tot">${RM ? t : 0}</span><small> / 700</small></p><br>
+  <div class="tiles">${R.map((_, i) => tile(i, "", `animation-delay:${300 + i * 110}ms`)).join("")}</div>
+  <p class="sub">Practice rounds don't count toward your streak.</p>
+  <div class="act"><button class="btn big" id="more">Play another day</button><button class="btn ghost" id="today">Back to today</button><button class="btn ghost" id="again">Review rounds</button></div>
+  ${splitHTML()}</div>`;
+  let ch = "";
+  if (challenge) ch = t > challenge.score ? `<p class="beat">You beat your friend's ${challenge.score}!</p>`
+    : t === challenge.score ? `<p class="beat tie">Tied with your friend at ${t}</p>` : `<p class="beat lose">Your friend wins this time: ${challenge.score} to ${t}</p>`;
+  const mobile = matchMedia("(pointer:coarse)").matches && !matchMedia("(display-mode: standalone)").matches && !navigator.standalone;
   return `<div class="end"><h2 class="disp">${esc(msg)}</h2><p class="bigscore disp"><span id="tot">${RM ? t : 0}</span><small> / 700</small></p><br>
   <p class="beat" id="beat" ${st.beat == null ? "hidden" : ""}>You beat ${st.beat ?? 0}% of today's players</p>
+  ${ch}
   <div class="tiles">${R.map((_, i) => tile(i, "", `animation-delay:${300 + i * 110}ms`)).join("")}</div>
-  <div class="act"><button class="btn big" id="copy">Copy result</button><button class="btn ghost" id="again">Review rounds</button></div>
+  <div class="act"><button class="btn big" id="copy">Copy result</button>${SITE ? `<button class="btn big pink" id="dare">Challenge a friend</button>` : ""}</div>
   <pre class="share" id="sh" hidden></pre>
+  <div class="act act2"><button class="btn ghost" id="again">Review rounds</button>${pastAvailable() ? `<button class="btn ghost" id="past2">Play past days</button>` : ""}</div>
+  ${splitHTML()}
   <div class="nums">${numsHTML()}</div>
-  <p class="tmrw">New rounds in <span class="cd" id="cd"></span></p></div>`;
+  ${freezeHTML()}
+  <p class="tmrw">New rounds in <span class="cd" id="cd"></span></p>
+  ${mobile ? `<p class="tip">Tip: add Spectrum to your home screen so it's one tap away. On iPhone, tap Share, then "Add to Home Screen."</p>` : ""}</div>`;
 }
 let rolled = false;
 function tick() {
   const el = $("cd"); if (!el) return;
   const n = new Date();
-  if (keyOf(n) !== key) { if (!rolled) { rolled = true; el.innerHTML = `<button class="btn big" id="newday">Play the new rounds</button>`; $("newday").onclick = () => location.reload(); } return; }
+  if (keyOf(n) !== TODAY_KEY) { if (!rolled) { rolled = true; el.innerHTML = `<button class="btn big" id="newday">Play the new rounds</button>`; $("newday").onclick = () => location.reload(); } return; }
   const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n;
   el.textContent = String(Math.floor(m / 36e5)).padStart(2, "0") + ":" + String(Math.floor(m % 36e5 / 6e4)).padStart(2, "0") + ":" + String(Math.floor(m % 6e4 / 1e3)).padStart(2, "0");
 }
 setInterval(tick, 1000);
+async function shareOrCopy(btn, text, done) {
+  try {
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({text});
+    else { await navigator.clipboard.writeText(text); btn.textContent = done; }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    const sh = $("sh"); sh.textContent = text; sh.hidden = false;
+    const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(sh); s.removeAllRanges(); s.addRange(rg);
+    btn.textContent = "Copy the text below";
+  }
+}
 function bindEnd() {
-  tick();
   countUp($("tot"), 0, total(), 1100);
   if (total() >= 550) setTimeout(confetti, 900);
-  if (!st.fin && fbState === "on") finishOnline(total()).then(() => { const b = $("beat"); if (b && st.beat != null) { b.textContent = `You beat ${st.beat}% of today's players`; b.hidden = false; } });
-  $("copy").onclick = async () => {
-    const text = shareText();
-    try {
-      if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({text});
-      else { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied!"; }
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
-      const sh = $("sh"); sh.textContent = text; sh.hidden = false;
-      const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(sh); s.removeAllRanges(); s.addRange(rg);
-      $("copy").textContent = "Copy the text below";
-    }
-  };
   $("again").onclick = () => { st.view = 0; render(); window.scrollTo({top: 0}); };
+  if (practice) {
+    $("more").onclick = showPast; $("today").onclick = backToToday;
+    return;
+  }
+  tick();
+  if (!st.fin && fbState === "on") finishOnline(total()).then(() => { const b = $("beat"); if (b && st.beat != null && !practice) { b.textContent = `You beat ${st.beat}% of today's players`; b.hidden = false; } });
+  $("copy").onclick = () => shareOrCopy($("copy"), shareText(), "Copied!");
+  if ($("dare")) $("dare").onclick = () => shareOrCopy($("dare"), challengeText(), "Link copied!");
+  if ($("past2")) $("past2").onclick = showPast;
+}
+
+// ---------- practice: past days ----------
+function showPast() {
+  const rows = [];
+  for (let n = TODAY_N - 1; n >= Math.max(1, TODAY_N - 30); n--) {
+    const k = keyOf(dateOfDn(n)), mine = hist[k], pr = phist[k];
+    rows.push(`<li><span class="pd"><b>#${n}</b> ${esc(fmtDate(dateOfDn(n)))}<small>${mine != null ? "You scored " + mine + " that day" : pr != null ? "Practice score: " + pr : "Not played yet"}</small></span><button class="btn ghost sm" data-n="${n}">${pr != null ? "Replay" : "Play"}</button></li>`);
+  }
+  $("card").innerHTML = `<div class="past"><h2 class="disp">Past days</h2><p class="sub">Play earlier days against that day's real crowd. Practice doesn't change your streak or the crowd.</p>
+  ${rows.length ? `<ul class="plist">${rows.join("")}</ul>` : `<p class="empty">No past days yet. Come back tomorrow.</p>`}
+  <div class="act"><button class="btn big" id="back">Back to today</button></div></div>`;
+  $("card").querySelectorAll("[data-n]").forEach(b => b.onclick = () => startPractice(+b.dataset.n));
+  $("back").onclick = backToToday; window.scrollTo({top: 0});
+}
+function startPractice(n) {
+  practice = true; dn = n; key = keyOf(dateOfDn(n)); R = roundsFor(n);
+  st = load();
+  if (st.crowd.length >= 7) { ARR.forEach(k => st[k] = []); st.view = 0; } // replay from the start
+  else st.view = st.crowd.length;
+  setLabel(); persist(); render(); window.scrollTo({top: 0});
+}
+function backToToday() {
+  practice = false; dn = TODAY_N; key = TODAY_KEY; R = roundsFor(dn); st = load(); setLabel();
+  if (st.crowd.length >= 7) { st.view = 7; render(); } else showIntro();
+  window.scrollTo({top: 0});
+}
+function showIntro() {
+  $("card").innerHTML = INTRO;
+  const doneN = st.crowd.length;
+  $("play").textContent = doneN >= 7 ? "See today's results" : doneN ? "Keep playing" : "Play today's 7";
+  $("introNote").textContent = doneN >= 7 ? "Come back tomorrow for 7 new ones" : doneN ? doneN + " of 7 done" : "Takes about 2 minutes";
+  $("play").onclick = () => { st.view = st.crowd.length >= 7 ? 7 : st.crowd.length; persist(); render(); };
+  const ch = $("chal");
+  if (challenge && doneN < 7) { ch.textContent = `A friend scored ${challenge.score} on today's Spectrum. Can you beat it?`; ch.hidden = false; }
+  if (pastAvailable()) { $("past").hidden = false; $("past").onclick = showPast; }
 }
 
 // ---------- stats ----------
 function openStats() {
   $("mNums").innerHTML = numsHTML();
   const v = Object.values(hist);
-  if (!v.length) $("mDist").innerHTML = `<p class="empty">Finish today's 7 to start your stats.</p>`;
+  let html = freezeHTML();
+  if (!v.length) html += `<p class="empty">Finish today's 7 to start your stats.</p>`;
   else {
     const b = Array(7).fill(0); v.forEach(x => b[Math.min(6, Math.floor(x / 100))]++);
-    const mx = Math.max(...b), td = hist[key] != null ? Math.min(6, Math.floor(hist[key] / 100)) : -1;
-    $("mDist").innerHTML = `<h3>Score spread</h3>` + b.map((n, k) => `<div class="drow"><span>${k * 100}–${k === 6 ? 700 : k * 100 + 99}</span><div class="dbar${k === td ? " today" : ""}${n ? "" : " zero"}" style="width:${n ? Math.max(10, n / mx * 100) : 0}%">${n || ""}</div></div>`).join("");
+    const mx = Math.max(...b), td = hist[TODAY_KEY] != null ? Math.min(6, Math.floor(hist[TODAY_KEY] / 100)) : -1;
+    html += `<h3>Score spread</h3>` + b.map((n, k) => `<div class="drow"><span>${k * 100}–${k === 6 ? 700 : k * 100 + 99}</span><div class="dbar${k === td ? " today" : ""}${n ? "" : " zero"}" style="width:${n ? Math.max(10, n / mx * 100) : 0}%">${n || ""}</div></div>`).join("");
+    html += `<p class="sub">Best streak: ${streakInfo().best}</p>`;
   }
+  $("mDist").innerHTML = html;
   $("modal").hidden = false; $("mClose").focus();
 }
 function closeStats() { $("modal").hidden = true; $("statsBtn").focus(); }
@@ -470,17 +625,12 @@ $("modal").addEventListener("click", e => { if (e.target.id === "modal") closeSt
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) closeStats(); });
 
 // ---------- start ----------
-["picks", "crowd", "n", "bins", "pct", "agree", "sent"].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
-if (st.crowd.length >= 7 && hist[key] == null) { hist[key] = total(); saveHist(); }
+if (st.crowd.length >= 7 && hist[TODAY_KEY] == null) { hist[TODAY_KEY] = total(); saveMap("spectrum-hist", hist); }
 updateChip();
-const doneN = st.crowd.length;
-$("play").textContent = doneN >= 7 ? "See today's results" : doneN ? "Keep playing" : "Play today's 7";
-$("introNote").textContent = doneN >= 7 ? "Come back tomorrow for 7 new ones" : doneN ? doneN + " of 7 done" : "Takes about 2 minutes";
-$("play").onclick = () => { st.view = st.crowd.length >= 7 ? 7 : st.crowd.length; persist(); render(); };
+showIntro();
 setNet();
 initFirebase().then(() => {
-  // resend any answers that didn't make it last time
-  if (fbState === "on") st.picks.forEach((v, i) => { if (st.crowd[i] != null && !st.sent[i]) sendVote(i, v); });
+  if (fbState === "on" && !practice) st.picks.forEach((v, i) => { if (st.crowd[i] != null && !st.sent[i]) sendVote(i, v); });
 });
 
 </script>
