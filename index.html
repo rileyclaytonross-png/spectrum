@@ -17,7 +17,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{margin:0;background:var(--sky) radial-gradient(rgba(17,17,17,.13) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--sky) radial-gradient(rgba(17,17,17,.13) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.share,input{-webkit-user-select:text;user-select:text}
 .disp{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400}
 button{font:inherit;cursor:pointer;color:var(--ink)}
 .btn{min-height:52px;padding:0 26px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font-weight:800;font-size:17px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
@@ -203,7 +204,7 @@ i.c{background:var(--ink)}
   </div>
 </div>
 
-<footer style="text-align:center;padding:0 16px 28px;font-weight:700;font-size:13px">New rounds every day at midnight.</footer>
+<footer style="text-align:center;padding:0 16px 28px;font-weight:700;font-size:13px">New rounds every day at midnight.<br><span style="font-weight:500">Answers are anonymous and only counted as totals.</span></footer>
 <script type="module">
 // ===== 1. PASTE YOUR FIREBASE CONFIG BETWEEN THE BRACES =====
 // Firebase console > Project settings (gear icon) > Your apps > Web app > SDK setup and configuration > Config
@@ -229,7 +230,7 @@ const dnOf = d => Math.max(1, Math.round((d - EPOCH) / 864e5) + 1);
 const keyOf = d => "d" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 const dayN = dnOf(T), key = keyOf(T), DAYS = Math.floor(P.length / 7);
 const R = P.slice(((dayN - 1) % DAYS) * 7, ((dayN - 1) % DAYS) * 7 + 7);
-const SITE = /^https?:/.test(location.protocol) ? location.origin + location.pathname : "";
+const SITE = "https://rileyclaytonross-png.github.io/spectrum/"; // link added to shared results ("" = none)
 const ptsFor = d => Math.round(Math.max(0, 100 - d * 2));
 const tnFor = d => d <= 5 ? 0 : d <= 12 ? 1 : d <= 25 ? 2 : 3;
 const NAMES = ["Bullseye", "Close", "Near", "Way off"], EMO = ["🎯", "🟩", "🟨", "🟥"];
